@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoTrack - Your Carbon Footprint Calculator</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+            min-height: 100vh;
+        }
+            :root {
+      --primary-green: #10b981;
+      --dark-green: #047857;
+      --light-green: #d1fae5;
+      --accent-blue: #3b82f6;
+      --dark-bg: #0f172a;
+      --card-bg: #1e293b;
+      --text-light: #f8fafc;
+      --text-gray: #64748b;
+      --gradient: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+    }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            color: white;
+            height: 100vh;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Main Content */
+        .main-content {
+            display:flex;
+            grid-template-columns: 1fr 400px;
+            gap: 3rem;
+            padding: 3rem 0;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        /* Carbon Calculator */
+        .calculator {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 120px;
+        }
+
+        .calculator h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #e8f5e8;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .co2-amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        /* Chatbot */
+        .chatbot {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .chat-toggle {
+            width: 60px;
+            height: 60px;
+            background: #ff6b6b;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            transition: transform 0.3s;
+        }
+
+        .chat-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .chat-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 450px;
+            height: 500px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-window.open {
+            display: flex;
+        }
+
+        .chat-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .chat-messages {
+            flex: 0.45;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            
+        
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 0.8rem;
+            border-radius: 15px;
+            word-wrap: break-word;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: #f1f3f4;
+            color: #333;
+            border-bottom-left-radius: 5px;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            margin-right: 0.5rem;
+        }
+
+        .chat-input button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.8rem 1rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .chat-input button:hover {
+            background: #5a6fd8;
+        }
+
+        /* Tips Section */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .tip-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            transition: transform 0.3s;
+        }
+
+        .tip-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .tip-card h3 {
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .calculator {
+                position: static;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .chat-window {
+                width: 300px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .bot {
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            margin-right: 8px;
+        }
+
+        .bot.loading {
+            font-style: italic;
+            color: #888;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        #inputArea {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            background-color: white;
+            border-top: 1px solid #ddd;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            text-align: left !important;
+    direction: ltr !important;
+        }
+                .user {
+            background-color: #e2f3ed;
+            text-align: right;
+            margin-left: 8px;
+        }
+
+        .bot {
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            margin-right: 8px;
+        }
+
+        .bot.loading {
+            font-style: italic;
+            color: #888;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        #chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message-container {
+            display: flex;
+            align-items: flex-start;
+            margin: 8px 0;
+            max-width: 80%;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 10px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .user-container {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+ .input-group select {
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+        background-color: #f9f9f9;
+        cursor: pointer;
+    }
+
+    .input-group select option {
+        padding: 6px;
+        font-size: 14px;
+    }
+
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="container">
+            <div class="logo"><i class="fa-solid fa-tree" style="color: #2d745e;"></i> EcoTrack</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#calculator">Calculator</a></li>
+                <li><a href="#tips">Tips</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home" style="background-image: url('background-chatbot.jpeg'); background-size: cover; background-position: center; background-repeat: no-repeat;">
+        <div class="container">
+            <h1  class="fade-in" style="
+    font-size: 4rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    color: white;
+    animation: fadeInUp 1s ease-out;
+">Track Your Carbon Footprint</h1>
+            <p class="fade-in">Take control of your environmental impact with our easy-to-use carbon footprint calculator and get personalized tips to reduce your emissions.</p>
+            <a href="#calculator" class="cta-button fade-in">Start Calculating</a>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="main-content">
+            <!-- Content Section -->
+            <div class="content-section fade-in">
+                <h2 style="
+    font-size: 4rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeInUp 1s ease-out;
+">Why Track Your Carbon Footprint?</h2>
+                <p>Understanding your carbon footprint is the first step towards making a positive environmental impact. Our calculator helps you identify the biggest sources of your emissions and provides actionable insights.</p>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                        <h3>Track Progress</h3>
+                        <p>Monitor your emissions over time and see the impact of your eco-friendly choices.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-lightbulb"></i></div>
+                        <h3>Get Tips</h3>
+                        <p>Receive personalized recommendations to reduce your environmental impact.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-leaf"></i></div>
+                        <h3>Make Impact</h3>
+                        <p>Join millions of others working towards a more sustainable future.</p>
+                    </div>
+                </div>
+
+                <h2 id="tips" style="
+    font-size: 4rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeInUp 1s ease-out;
+    text-align: center;
+">Eco-Friendly Tips</h2>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h3><i class="fas fa-home"></i> At Home</h3>
+                        <ul>
+                            <li>Switch to LED light bulbs</li>
+                            <li>Unplug devices when not in use</li>
+                            <li>Use programmable thermostats</li>
+                            <li>Insulate your home properly</li>
+                        </ul>
+                    </div>
+                    <div class="tip-card">
+                        <h3><i class="fas fa-car"></i> Transportation</h3>
+                        <ul>
+                            <li>Walk, bike, or use public transport</li>
+                            <li>Carpool or ride-share</li>
+                            <li>Consider electric or hybrid vehicles</li>
+                            <li>Work from home when possible</li>
+                        </ul>
+                    </div>
+                    <div class="tip-card">
+                        <h3><i class="fas fa-utensils"></i> Food & Consumption</h3>
+                        <ul>
+                            <li>Eat more plant-based meals</li>
+                            <li>Buy local and seasonal produce</li>
+                            <li>Reduce food waste</li>
+                            <li>Choose reusable products</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+           
+        </div>
+         <!-- Calculator Section -->
+            <div class="calculator fade-in" id="calculator">
+                <h2><i class="fas fa-calculator"></i> Carbon Calculator</h2>
+                
+                <div class="input-group">
+                    <label for="electricity">Monthly Electricity (kWh)</label>
+                    <input type="number" id="electricity" placeholder="e.g., 350" min="0">
+                </div>
+
+                <div class="input-group">
+                    <label for="gas">Monthly Natural Gas (therms)</label>
+                    <input type="number" id="gas" placeholder="e.g., 40" min="0">
+                </div>
+
+                <div class="input-group">
+                    <label for="car">Monthly Car Travel (miles)</label>
+                    <input type="number" id="car" placeholder="e.g., 800" min="0">
+                </div>
+
+                <div class="input-group">
+                    <label for="flights">Annual Flight Hours</label>
+                    <input type="number" id="flights" placeholder="e.g., 12" min="0">
+                </div>
+
+                <div class="input-group">
+                    <label for="diet">Diet Type</label>
+                    <select id="diet">
+                        <option value="1.0">Heavy Meat Eater</option>
+                        <option value="0.8" selected>Average</option>
+                        <option value="0.6">Low Meat</option>
+                        <option value="0.4">Vegetarian</option>
+                        <option value="0.3">Vegan</option>
+                    </select>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateCarbon()">
+                    <i class="fas fa-leaf"></i> Calculate Footprint
+                </button>
+
+                <div class="result" id="result">
+                    <h3>Your Monthly Carbon Footprint</h3>
+                    <div class="co2-amount" id="co2Amount">0</div>
+                    <p>metric tons CO₂</p>
+                    <div id="comparison"></div>
+                </div>
+            </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div class="chatbot">
+        <button class="chat-toggle" onclick="toggleChat()">
+            <i class="fas fa-comments"></i>
+        </button>
+        
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                <i class="fas fa-robot"></i> EcoBot Assistant
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    Hi! I'm EcoBot 🌱 Ask me anything about reducing your carbon footprint or environmental tips!
+                </div>
+            </div>
+            <!-- <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Ask about carbon footprint..." 
+                       onkeypress="if(event.key === 'Enter') sendMessage()">
+                <button onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div> -->
+            <div id="chat"></div>
+
+    <div class="chat-input" id="inputArea">
+        <input type="text" id="userInput" placeholder="Type your message" onkeypress="if(event.key === 'Enter') sendMessage()">
+                <button onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+        <!-- <button onclick="openModal()">Calculate Carbon Footprint</button> -->
+    </div>
+        </div>
+    </div>
+
+    <script>
+        // Carbon Calculator
+        function calculateCarbon() {
+            const electricity = parseFloat(document.getElementById('electricity').value) || 0;
+            const gas = parseFloat(document.getElementById('gas').value) || 0;
+            const car = parseFloat(document.getElementById('car').value) || 0;
+            const flights = parseFloat(document.getElementById('flights').value) || 0;
+            const dietMultiplier = parseFloat(document.getElementById('diet').value);
+
+            // Carbon factors (approximate)
+            const electricityCO2 = electricity * 0.0004; // kg CO2 per kWh
+            const gasCO2 = gas * 0.0053; // kg CO2 per therm
+            const carCO2 = car * 0.0004; // kg CO2 per mile
+            const flightsCO2 = (flights * 0.09) / 12; // annual to monthly
+            const dietCO2 = 0.5 * dietMultiplier; // base diet emissions
+
+            const totalCO2 = (electricityCO2 + gasCO2 + carCO2 + flightsCO2 + dietCO2).toFixed(2);
+
+            // Display result
+            document.getElementById('co2Amount').textContent = totalCO2;
+            document.getElementById('result').classList.add('show');
+
+            // Add comparison
+            const avgFootprint = 4.8; // US average monthly
+            let comparison = '';
+            if (totalCO2 < avgFootprint * 0.7) {
+                comparison = '🌟 Great! Your footprint is below average.';
+            } else if (totalCO2 > avgFootprint * 1.3) {
+                comparison = '⚠️ Your footprint is above average. Consider our tips!';
+            } else {
+                comparison = '👍 Your footprint is about average.';
+            }
+            document.getElementById('comparison').innerHTML = comparison;
+
+            // Auto-scroll to result
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Chatbot functionality
+        let chatOpen = false;
+
+        function toggleChat() {
+            const chatWindow = document.getElementById('chatWindow');
+            chatOpen = !chatOpen;
+            chatWindow.classList.toggle('open', chatOpen);
+        }
+
+               async function sendMessage(customMessage = null) {
+            let msg = customMessage || document.getElementById("userInput").value.trim();
+            if (!msg) return;
+
+            // Append user message
+            appendMessage(msg, "user");
+            document.getElementById("userInput").value = "";
+
+            // Append bot loading placeholder with animated dots
+            let chat = document.getElementById("chat");
+            let loadingContainer = document.createElement("div");
+            loadingContainer.className = "message-container bot-container";
+
+            let avatar = document.createElement("img");
+            avatar.className = "avatar";
+            avatar.src = "https://cdn-icons-png.flaticon.com/512/4712/4712109.png";
+
+            let msgDiv = document.createElement("div");
+            msgDiv.className = "message bot loading";
+            msgDiv.innerHTML = "Bot is thinking";
+
+            loadingContainer.appendChild(avatar);
+            loadingContainer.appendChild(msgDiv);
+            chat.appendChild(loadingContainer);
+            chat.scrollTop = chat.scrollHeight;
+
+            // Animate dots
+            let dots = 0;
+            let interval = setInterval(() => {
+                dots = (dots + 1) % 4; // 0,1,2,3
+                msgDiv.innerHTML = "Bot is thinking" + ".".repeat(dots);
+                chat.scrollTop = chat.scrollHeight; // keep scroll at bottom
+            }, 500);
+
+            // Fetch response from backend
+            try {
+                let res = await fetch("/chat", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({message: msg})
+                });
+                let data = await res.json();
+
+                // Stop animation and remove loading message
+                clearInterval(interval);
+                loadingContainer.remove();
+
+                // Append actual bot reply
+                appendMessage(data.reply, "bot");
+            } catch (err) {
+                clearInterval(interval);
+                loadingContainer.remove();
+                appendMessage("Sorry, something went wrong.", "bot");
+                console.error(err);
+            }
+        }
+
+        function appendMessage(text, type) {
+            let chat = document.getElementById("chat");
+            let container = document.createElement("div");
+            container.className = "message-container " + (type === "user" ? "user-container" : "bot-container");
+
+            let avatar = document.createElement("img");
+            avatar.className = "avatar";
+            avatar.src = type === "user" ? "https://cdn-icons-png.flaticon.com/512/1077/1077012.png"
+                                         : "https://cdn-icons-png.flaticon.com/512/4712/4712109.png";
+
+            let msgDiv = document.createElement("div");
+            msgDiv.className = "message " + type;
+            msgDiv.innerHTML = text;
+
+            container.appendChild(avatar);
+            container.appendChild(msgDiv);
+            chat.appendChild(container);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Add fade-in animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'fadeInUp 0.6s ease-out forwards';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

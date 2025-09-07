@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chatbot with Carbon Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f7f7f8;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            padding: 10px;
+            background-color: #10a37f;
+            color: white;
+            margin: 0;
+        }
+
+        #chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message-container {
+            display: flex;
+            align-items: flex-start;
+            margin: 8px 0;
+            max-width: 80%;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 10px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .user-container {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .bot-container {
+            align-self: flex-start;
+            flex-direction: row;
+        }
+
+        .user {
+            background-color: #e2f3ed;
+            text-align: right;
+            margin-left: 8px;
+        }
+
+        .bot {
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            margin-right: 8px;
+        }
+
+        .bot.loading {
+            font-style: italic;
+            color: #888;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        #inputArea {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            background-color: white;
+            border-top: 1px solid #ddd;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            background-color: #10a37f;
+            color: white;
+            font-size: 14px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0e8b6a;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 400px;
+            margin: 10% auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .close {
+            float: right;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .close:hover {
+            color: red;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+    </style>
+</head>
+<body>
+    <h1>Carbon Footprint Chatbot</h1>
+    <div id="chat"></div>
+
+    <div id="inputArea">
+        <input type="text" id="userInput" placeholder="Type your message" onkeypress="if(event.key === 'Enter') sendMessage()">
+        <button onclick="sendMessage()">Send</button>
+        <button onclick="openModal()">Calculate Carbon Footprint</button>
+    </div>
+
+    <!-- Modal -->
+    <div id="carbonModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3>Carbon Footprint Calculator</h3>
+            <label>Electricity use (kWh/month):</label>
+            <input type="number" id="electricity" placeholder="e.g. 300">
+            <label>Car travel (km/month):</label>
+            <input type="number" id="car" placeholder="e.g. 500">
+            <label>Flights (hours/year):</label>
+            <input type="number" id="flights" placeholder="e.g. 10">
+            <button onclick="calculateCarbon()">Calculate</button>
+        </div>
+    </div>
+
+    <script>
+        async function sendMessage(customMessage = null) {
+            let msg = customMessage || document.getElementById("userInput").value.trim();
+            if (!msg) return;
+
+            // Append user message
+            appendMessage(msg, "user");
+            document.getElementById("userInput").value = "";
+
+            // Append bot loading placeholder with animated dots
+            let chat = document.getElementById("chat");
+            let loadingContainer = document.createElement("div");
+            loadingContainer.className = "message-container bot-container";
+
+            let avatar = document.createElement("img");
+            avatar.className = "avatar";
+            avatar.src = "https://cdn-icons-png.flaticon.com/512/4712/4712109.png";
+
+            let msgDiv = document.createElement("div");
+            msgDiv.className = "message bot loading";
+            msgDiv.innerHTML = "Bot is thinking";
+
+            loadingContainer.appendChild(avatar);
+            loadingContainer.appendChild(msgDiv);
+            chat.appendChild(loadingContainer);
+            chat.scrollTop = chat.scrollHeight;
+
+            // Animate dots
+            let dots = 0;
+            let interval = setInterval(() => {
+                dots = (dots + 1) % 4; // 0,1,2,3
+                msgDiv.innerHTML = "Bot is thinking" + ".".repeat(dots);
+                chat.scrollTop = chat.scrollHeight; // keep scroll at bottom
+            }, 500);
+
+            // Fetch response from backend
+            try {
+                let res = await fetch("/chat", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({message: msg})
+                });
+                let data = await res.json();
+
+                // Stop animation and remove loading message
+                clearInterval(interval);
+                loadingContainer.remove();
+
+                // Append actual bot reply
+                appendMessage(data.reply, "bot");
+            } catch (err) {
+                clearInterval(interval);
+                loadingContainer.remove();
+                appendMessage("Sorry, something went wrong.", "bot");
+                console.error(err);
+            }
+        }
+
+        function appendMessage(text, type) {
+            let chat = document.getElementById("chat");
+            let container = document.createElement("div");
+            container.className = "message-container " + (type === "user" ? "user-container" : "bot-container");
+
+            let avatar = document.createElement("img");
+            avatar.className = "avatar";
+            avatar.src = type === "user" ? "https://cdn-icons-png.flaticon.com/512/1077/1077012.png"
+                                         : "https://cdn-icons-png.flaticon.com/512/4712/4712109.png";
+
+            let msgDiv = document.createElement("div");
+            msgDiv.className = "message " + type;
+            msgDiv.innerHTML = text;
+
+            container.appendChild(avatar);
+            container.appendChild(msgDiv);
+            chat.appendChild(container);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function openModal() {
+            document.getElementById("carbonModal").style.display = "block";
+        }
+
+        function closeModal() {
+            document.getElementById("carbonModal").style.display = "none";
+        }
+
+        function calculateCarbon() {
+            let electricity = parseFloat(document.getElementById("electricity").value) || 0;
+            let car = parseFloat(document.getElementById("car").value) || 0;
+            let flights = parseFloat(document.getElementById("flights").value) || 0;
+
+            // Flights annual → convert to monthly
+            let electricityCO2 = electricity * 0.0006;
+            let carCO2 = car * 0.0002;
+            let flightsCO2 = (flights * 0.09) / 12;
+
+            let totalCO2 = (electricityCO2 + carCO2 + flightsCO2).toFixed(2);
+
+            appendMessage("My monthly carbon footprint calculation.", "user");
+            appendMessage(`Your estimated carbon footprint is ${totalCO2} metric tons CO₂ per month.`, "bot");
+
+            closeModal();
+        }
+    </script>
+</body>
+</html>
